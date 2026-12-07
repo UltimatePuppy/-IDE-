@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "name": "Orbit Stack",
+  "ext": "stk",
+  "sample": "6 7 * print",
+  "runner": "export function run({source,print}) {\n  const stack=[];\n  for(const word of source.trim().split(/\\s+/)) {\n    if(word==='print'){print(stack.pop());continue;}\n    if(['+','-','*','/'].includes(word)){\n      if(stack.length<2)throw Error('두 숫자가 필요합니다.');\n      const b=stack.pop(),a=stack.pop();\n      stack.push(word==='+'?a+b:word==='-'?a-b:word==='*'?a*b:a/b);\n    }else if(Number.isFinite(Number(word)))stack.push(Number(word));\n    else throw Error('알 수 없는 명령 '+word);\n  }\n}"
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <title>Orbit IDE — 브라우저 개발환경</title>
+  <meta name="description" content="브라우저에서 코드를 작성하고 바로 확인하는 개발 작업 공간">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./workbench.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-files" viewBox="0 0 24 24"><rect x="7" y="3" width="11" height="14" rx="1.5"/><path d="M15 3v4h3M4 7v12a2 2 0 0 0 2 2h9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.3 4.3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.4a7.7 7.7 0 0 0 0-2.8l1.8-1.4-1.7-3-2.2.7a7.6 7.6 0 0 0-2.4-1.4L14 3h-4l-.5 2.5a7.6 7.6 0 0 0-2.4 1.4l-2.2-.7-1.7 3L5 10.6a7.7 7.7 0 0 0 0 2.8l-1.8 1.4 1.7 3 2.2-.7a7.6 7.6 0 0 0 2.4 1.4L10 21h4l.5-2.5a7.6 7.6 0 0 0 2.4-1.4l2.2.7 1.7-3Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 5v14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 1 0 .3 7M19 3.5V8h-4.5"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1.8"/><path d="M9 21h6M12 17v4"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10.5 5h3M11 18.5h2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 5 5-5 5M11 17h8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l.8 12h8.4L17 7M10 10v6M14 10v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="1.5"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="Orbit IDE">
+        <span class="brand-mark"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="4.1" fill="currentColor"/><ellipse cx="15" cy="15" rx="12" ry="6.1" transform="rotate(-39 15 15)" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="23.7" cy="7.9" r="2.5" fill="#87a5ff" stroke="#161a27" stroke-width="1.5"/></svg></span>
+        <span class="brand-name">orbit<span>IDE</span></span>
+      </div>
+      <span class="top-divider"></span>
+      <select id="perspective" aria-label="화면 환경"><option value="hierarchy">계층형 작업</option><option value="split">분할 작업</option><option value="code">코드 작업</option><option value="design">디자인 작업</option></select>
+      <button id="languages" class="studio-button">언어 관리</button>
+      <button id="modules" class="studio-button" aria-haspopup="dialog">모듈 관리</button>
+      <button class="command-trigger" id="commandTrigger" aria-label="파일 빠르게 열기"><svg><use href="#i-search"/></svg><span>파일 검색</span><kbd>Ctrl K</kbd></button>
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus"><svg><use href="#i-check"/></svg><span>저장됨</span></span>
+        <span class="top-divider short"></span>
+        <button class="icon-button top-icon" id="toggleSidebar" title="사이드바 전환 (Ctrl+B)" aria-label="사이드바 전환"><svg><use href="#i-panel"/></svg></button>
+        <button id="stopRun" hidden class="studio-button">중지</button><button class="run-button" id="runButton"><svg><use href="#i-run"/></svg><span>실행</span><kbd>Ctrl ↵</kbd></button>
+      </div>
+    </header>
+    <div class="body-shell">
+      <nav class="activity-bar" aria-label="작업 영역">
+        <div class="activity-main">
+          <button class="activity-button active" data-view="files" aria-label="탐색기" title="탐색기"><svg><use href="#i-files"/></svg></button>
+          <button id="fastFiles" class="activity-button" title="빠른 파일 뷰" aria-expanded="false" aria-label="빠른 파일 뷰"><svg><use href="#i-panel"/></svg></button>
+          <button class="activity-button" data-view="search" aria-label="검색" title="검색"><svg><use href="#i-search"/></svg></button>
+        </div>
+        <button class="activity-button" data-view="settings" aria-label="설정" title="설정"><svg><use href="#i-settings"/></svg></button>
+      </nav>
+      <aside class="sidebar" id="sidebar" aria-label="사이드바">
+        <div class="side-heading"><span id="sidebarTitle">솔루션 탐색기</span><button class="icon-button small" id="newFileButton" title="새 파일" aria-label="새 파일"><svg><use href="#i-plus"/></svg></button></div>
+        <div id="filesView" class="side-view">
+          <div class="section-label">솔루션 · Orbit</div><details open class="workspaceTree"><summary>로컬 워크스페이스</summary>
+          <div class="project-row"><button id="projectToggle" aria-expanded="true" aria-label="프로젝트 폴더 접기"><svg class="folder-chevron"><use href="#i-down"/></svg><svg class="folder-icon"><use href="#i-folder"/></svg><span>orbit-starter</span></button><span class="project-actions"><button class="icon-button tiny" id="newFileInline" title="새 파일" aria-label="새 파일"><svg><use href="#i-plus"/></svg></button></span></div>
+          <div id="fileTree" class="file-tree" aria-label="프로젝트 파일"></div>
+          </details><div class="side-footnote"><span class="footnote-icon"><svg><use href="#i-info"/></svg></span><span>변경 사항은 이 브라우저에<br>자동으로 저장됩니다.</span></div>
+        </div>
+        <div id="searchView" class="side-view hidden"><label class="side-input-label" for="projectSearch">프로젝트 검색</label><div class="search-box"><svg><use href="#i-search"/></svg><input id="projectSearch" placeholder="파일 내용 검색" autocomplete="off"></div><div id="searchResults" class="search-results"><p class="side-empty">검색어를 입력하면 프로젝트의 파일을 찾아드립니다.</p></div></div>
+        <div id="settingsView" class="side-view hidden"><p class="settings-title">작업 공간 설정</p><label class="setting-row"><span><strong>자동 실행</strong><small>코드를 수정하면 미리보기를 업데이트합니다.</small></span><input type="checkbox" id="autoRun" checked><span class="switch" aria-hidden="true"></span></label><div class="settings-divider"></div><p class="settings-caption">프로젝트 데이터는 현재 브라우저에 보관됩니다.</p><button class="secondary-button" id="resetProject">예제 프로젝트 초기화</button><p class="settings-caption subtle">초기화하면 현재 저장된 코드가 예제로 바뀝니다.</p></div>
+      </aside>
+      <main class="workspace" id="workspace">
+        <nav id="hierarchyBar" aria-label="계층형 화면 환경"><select id="viewJump" aria-label="뷰로 이동"></select><button id="orderSettings" class="studio-button">계층 편집</button></nav>
+        <section id="editorPane" class="editor-stack" aria-label="코드 편집기">
+          <h2 class="hierHeading">코드 편집기</h2><div class="tab-bar"><div id="tabs" class="tabs" role="tablist" aria-label="열린 파일"></div><div class="tab-actions"><button class="icon-button small" id="copyCode" title="코드 복사" aria-label="현재 파일 코드 복사"><svg><use href="#i-copy"/></svg></button></div></div>
+          <div class="breadcrumbs"><span>orbit-starter</span><svg><use href="#i-chevron"/></svg><span id="breadcrumbName">index.html</span></div>
+          <div class="editor-wrap" id="editorWrap">
+            <div class="gutter" aria-hidden="true"><div id="lineNumbers"></div></div>
+            <div class="code-window"><div id="currentLine" class="current-line"></div><pre id="highlight" class="highlight" aria-hidden="true"><code></code></pre><textarea id="editor" aria-label="코드 편집" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+            <div id="editorEmpty" class="editor-empty hidden"><div class="empty-logo">✳</div><strong>열린 파일이 없습니다</strong><span>탐색기에서 파일을 선택해 코딩을 시작하세요.</span><button class="secondary-button" id="emptyNewFile">새 파일 만들기</button></div>
+          </div>
+          <section class="console-panel" id="consolePanel" aria-label="디버깅"><h2 class="hierHeading">디버깅</h2>
+            <div class="panel-heading"><button class="panel-tab" id="consoleToggle" aria-expanded="true"><svg><use href="#i-terminal"/></svg>콘솔 <span id="logCount" class="count">0</span></button><button class="debug-tab" id="problemTab">프로그램 로그 <span id="problemCount">0</span></button><button class="debug-tab" id="threadTab">스레드</button><div class="console-actions"><button class="icon-button small" id="clearConsole" title="콘솔 지우기" aria-label="콘솔 지우기"><svg><use href="#i-trash"/></svg></button><button class="icon-button small" id="collapseConsole" title="콘솔 접기" aria-label="콘솔 접기"><svg><use href="#i-down"/></svg></button></div></div>
+            <div id="consoleOutput" class="console-output" aria-live="polite"><div class="console-empty"><span class="console-prompt">›</span><span>실행 결과가 여기에 표시됩니다.</span></div></div>
+          <div class="debug-output" id="problemOutput" hidden>기록된 경고나 오류가 없습니다.</div><div class="debug-output" id="threadOutput" hidden>실행한 언어 워커가 없습니다.</div></section>
+        </section>
+        <div class="splitter" id="splitter" role="separator" aria-label="편집기와 미리보기 크기 조절" aria-orientation="vertical" tabindex="0"></div>
+        <section class="preview-panel" id="previewPanel" aria-label="미리보기">
+          <div class="preview-heading"><div class="preview-title"><span>미리보기</span><span class="preview-live"><span></span>LIVE</span></div><div class="preview-tools"><div class="device-switch" aria-label="미리보기 크기"><button class="device-button active" data-device="desktop" title="데스크톱 미리보기" aria-label="데스크톱 미리보기" aria-pressed="true"><svg><use href="#i-desktop"/></svg></button><button class="device-button" data-device="mobile" title="모바일 미리보기" aria-label="모바일 미리보기" aria-pressed="false"><svg><use href="#i-mobile"/></svg></button></div><button class="icon-button small" id="refreshPreview" title="미리보기 새로고침" aria-label="미리보기 새로고침"><svg><use href="#i-refresh"/></svg></button></div></div>
+          <div id="designBar" class="studio-bar" hidden>
+<div id="palette" role="group" aria-label="객체와 기능 팔레트"></div>
+<button id="selectTool" class="studio-button">선택 · 이동</button>
+<label class="correction"><input type="checkbox" id="drawCorrection" checked> 그리기 보정</label>
+
+<button id="objectActions" class="studio-button" aria-haspopup="dialog">객체 메뉴</button><button id="inspect" class="studio-button">속성</button><button id="deleteObject" class="studio-button">삭제</button><button id="undoDesign" class="studio-button" title="디자인 편집 실행 취소">실행 취소</button><button id="redoDesign" class="studio-button">다시 실행</button>
+</div><div class="preview-address"><span class="address-dot"></span><span>미리보기</span><span class="address-divider">/</span><button type="button" class="studio-button" id="previewBack" disabled>이전 페이지</button><select id="page" aria-label="미리보기 페이지"></select><button class="studio-button" id="editMode" aria-pressed="false">시각 편집</button></div>
+          <div class="preview-stage" id="previewStage"><div class="preview-frame"><iframe hidden id="canvas" title="디자인 캔버스" sandbox="allow-same-origin"></iframe><iframe id="preview" title="코드 실행 미리보기" sandbox="allow-scripts"></iframe></div></div>
+        </section>
+      </main>
+    </div>
+    <footer class="statusbar"><div><span class="status-item"><span class="status-dot"></span>준비됨</span><span class="status-separator"></span><button id="statusConsole" title="콘솔 열기"><svg><use href="#i-terminal"/></svg><span id="statusLog">콘솔</span></button></div><div><span id="cursorPosition">Ln 1, Col 1</span><span class="status-separator"></span><span>UTF-8</span><span class="status-separator"></span><span id="languageStatus">HTML</span></div></footer>
+  </div>
+  <dialog id="newFileDialog" class="modal"><form method="dialog" id="newFileForm"><div class="modal-header"><div><span class="modal-eyebrow">WORKSPACE</span><h2>새 파일 만들기</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="닫기"><svg><use href="#i-close"/></svg></button></div><label for="fileName">파일 이름</label><input id="fileName" placeholder="예: about.html" autocomplete="off" required><p class="field-help">확장자를 포함한 파일 이름을 입력하세요.</p><p id="fileError" class="field-error" aria-live="polite"></p><div class="modal-actions"><button class="secondary-button" value="cancel" formnovalidate>취소</button><button class="primary-button" value="create">파일 만들기</button></div></form></dialog>
+  <dialog id="quickOpen" class="quick-open"><div class="quick-search"><svg><use href="#i-search"/></svg><input id="quickInput" placeholder="파일 이름으로 검색" autocomplete="off"><kbd>ESC</kbd></div><div class="quick-label">파일로 이동</div><div id="quickResults"></div><div class="quick-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span></div></dialog>
+  <dialog id="hierarchyDialog" class="modal studio-modal" aria-labelledby="hierarchyTitle"><h2 id="hierarchyTitle">뷰 계층 편집</h2><ol id="viewOrder"></ol><div class="modal-actions"><button id="resetOrder" class="studio-button">기본 순서 복원</button><button id="cancelOrder" class="studio-button">취소</button><button id="applyOrder" class="primary-button">적용</button></div></dialog>
+  <dialog id="objectMenu" aria-label="객체 메뉴">
+    <strong>객체 메뉴</strong>
+    <button value="link">페이지 이동…</button><button value="hint">도움말 추가·수정…</button>
+    <button value="properties">객체 속성…</button><button value="delete">객체 삭제</button>
+  </dialog>
+  <dialog id="objectActionDialog" class="modal studio-modal" aria-labelledby="actionTitle">
+    <form method="dialog" id="objectActionForm">
+      <h2 id="actionTitle">페이지 이동</h2>
+      <div id="linkFields"><fieldset class="link-options"><legend>연결 방식</legend>
+        <label><input type="radio" name="linkMode" value="existing" checked> 기존 HTML 파일 연결</label>
+        <label><input type="radio" name="linkMode" value="new"> 새 HTML 페이지 만들기</label>
+      </fieldset>
+      <label id="existingLabel">대상 페이지<select id="targetPage"></select></label>
+      <label id="newLabel" hidden>새 파일 이름<input id="targetName" placeholder="about.html" autocomplete="off"></label></div>
+      <label id="hintLabel" hidden>마우스를 올리면 표시할 문구<input id="objectHint" autocomplete="off"></label>
+      <p class="field-error" id="actionError" role="alert"></p>
+      <div class="modal-actions"><button class="secondary-button" value="cancel" formnovalidate>취소</button><button class="primary-button" value="apply" id="actionApply">연결</button></div>
+    </form>
+  </dialog>
+  <dialog id="inspector" class="modal studio-modal"><form method="dialog"><h2>객체 속성</h2><p id="objectTag"></p><label>문구<input id="objText"></label><label>이미지 주소<input id="objSrc"></label><label>클릭 시 이동할 페이지<input id="objHref" list="pagesList" placeholder="about.html 또는 https://…"></label><datalist id="pagesList"></datalist><div class="size-fields"><label>너비 (px)<input id="objW" type="number" min="1"></label><label>높이 (px)<input id="objH" type="number" min="1"></label></div><label>배경색<input type="color" id="objColor"></label><div class="modal-actions"><button class="secondary-button" value="cancel">닫기</button><button class="primary-button" value="apply">적용</button></div></form></dialog>
+  <dialog id="languageDialog" class="modal studio-modal"><div class="modal-header"><h2>언어 및 컴파일러</h2><button id="closeLanguages" class="studio-button">닫기</button></div><div id="languageList"></div><label>표준 입력<textarea id="stdin" rows="2" placeholder="프로그램에 전달할 입력"></textarea></label><hr><label>언어 팩 설치<input type="file" id="packFile" accept=".json,application/json"></label><p class="field-help">확장자와 브라우저용 실행기를 포함한 Orbit 언어 팩을 설치합니다.</p><button type="button" class="studio-button" id="installExample">예제 팩 설치</button> <a href="./example.orbit.json" download>예제 언어 팩 다운로드</a><div id="nativeDownload"><hr><a href="./orbit-local.zip" download>Windows · Linux 로컬 버전 다운로드</a><p class="field-help">압축을 풀고 Python 3.9 이상으로 orbit.py를 실행하세요. 시스템 컴파일러와 패키지 관리자를 사용할 수 있습니다.</p></div>
+<div id="nativeSettings" hidden><hr><details><summary>시스템 언어 및 컴파일러 설치</summary><label>패키지 관리자<select id="pkgManager"><option>winget</option><option>apt</option><option>dnf</option><option>pip</option></select></label><label>패키지 이름<input id="pkgName" placeholder="예: gcc"></label><button type="button" id="installNative" class="secondary-button">설치 터미널 열기</button></details>
+<details><summary>사용자 지정 도구 등록</summary><form id="nativeForm"><label>언어 이름<input id="nativeName" required placeholder="예: Rust"></label><label>확장자<input id="nativeExt" required placeholder="rs"></label><label>컴파일 명령 (JSON 배열)<input id="buildArgs" placeholder='["rustc","{file}","-o","{out}"]'></label><label>실행 명령 (JSON 배열)<input id="runArgs" required placeholder='["{out}"]'></label><button class="secondary-button">도구 등록</button></form></details></div><p id="languageMessage" role="status"></p></dialog>
+  <dialog id="environmentDialog" class="modal studio-modal" aria-labelledby="environmentTitle">
+    <div class="modal-header"><div><span class="environment-label">WORKSPACE LAYOUT</span><h2 id="environmentTitle">화면 환경 설정</h2></div><button id="closeEnvironment" class="studio-button">닫기</button></div>
+    <p>− 버튼으로 최소화하면 왼쪽 아이콘에서 잠시 열 수 있습니다. 바깥을 클릭하면 접히고, 고정하면 원래 배치로 돌아갑니다. 제목을 끌어 분할하거나 탭으로 합치세요. 아래 설정으로도 배치할 수 있습니다.</p>
+    <div id="viewVisibility" class="view-visibility"></div><h3>뷰 도킹</h3><div id="viewPosition"></div>
+    <label for="layoutRatio" hidden>편집 영역 비율 <output id="ratioValue">55%</output></label><input id="layoutRatio" type="range" min="25" max="75" value="55">
+    <p class="settings-caption">제목 두 번 클릭 또는 Ctrl+M: 최대화·복원 · Esc: 복원</p>
+    <div class="modal-actions"><button id="exportEnvironment" class="studio-button">설정 내보내기</button><label class="studio-button import-label">설정 가져오기<input id="importEnvironment" type="file" accept=".json,application/json"></label></div>
+    <p id="environmentMessage" role="status"></p>
+  </dialog>
+  <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <dialog id="moduleDialog" class="modal studio-modal" aria-labelledby="moduleTitle">
+    <div class="modal-header"><h2 id="moduleTitle">모듈 관리</h2><button id="closeModules" class="studio-button">닫기</button></div>
+    <p>Core와 기본 웹 기능은 필수 구성입니다. 내장 테스트 모듈을 추가하거나 해제할 수 있습니다.</p>
+    <div id="moduleList"></div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <button id="moduleInstall" data-action class="studio-button">테스트 모듈 설치</button>
+      <button id="moduleToggle" data-action class="studio-button">테스트 모듈 활성화</button>
+      <button id="modulePing" data-action class="studio-button">응답 확인</button>
+      <button id="moduleRemove" data-action class="studio-button">테스트 모듈 제거</button>
+    </div><p id="moduleMessage" role="status"></p>
+  </dialog>
+  <div id="toast" role="status" class="toast"></div>
+</body>
+</html>
