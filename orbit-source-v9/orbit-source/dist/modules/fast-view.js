@@ -45,16 +45,20 @@ export function setupFastView({workspace,manager,labels,safe}) {
     }
     if (!opened) return;
     const target=panel(opened);
-    const bounds=workspace.getBoundingClientRect();
-    const x=Math.max(0,-bounds.left), y=Math.max(0,-bounds.top);
-    const width=Math.max(0,Math.min(bounds.right,innerWidth)-bounds.left-x);
-    const height=Math.max(0,Math.min(bounds.bottom,document.querySelector('.statusbar').getBoundingClientRect().top,innerHeight)-bounds.top-y);
+    const shell=workspace.parentElement;
+    const clip=shell.getBoundingClientRect();
     const side=opened==='sidebar' && !compact.matches;
-    const h=side?height:Math.min(height*.88,opened==='consolePanel'?320:620);
-    target.style.left=x+'px';
-    target.style.top=(y+height-h)+'px';
-    target.style.setProperty('width',(side?Math.min(width,330):width)+'px','important');
-    target.style.setProperty('height',h+'px','important');
+    const box=overlayBox(workspace.getBoundingClientRect(),{
+      left:Math.max(0,clip.left),
+      top:Math.max(0,clip.top),
+      right:Math.min(innerWidth,clip.left+shell.clientWidth),
+      bottom:Math.min(innerHeight,clip.top+shell.clientHeight,
+        document.querySelector('.statusbar').getBoundingClientRect().top)
+    },side,opened==='consolePanel');
+    target.style.left=box.left+'px';
+    target.style.top=box.top+'px';
+    target.style.setProperty('width',box.width+'px','important');
+    target.style.setProperty('height',box.height+'px','important');
     target.style.setProperty('--slide-x',side?'-12px':'0px');
     target.style.setProperty('--slide-y',side?'0px':'-12px');
   }
@@ -107,6 +111,24 @@ export function setupFastView({workspace,manager,labels,safe}) {
   },true);
   compact.addEventListener('change',paint);
   window.addEventListener('resize',paint);
-  workspace.parentElement.addEventListener('scroll',()=>{if(opened)paint();});
+  // The page and the compact workbench can scroll independently.
+  const reposition=()=>{if(opened)paint();};
+  workspace.parentElement.addEventListener('scroll',reposition);
+  window.addEventListener('scroll',reposition);
   return {paint,open,toggle,close,isOpen:id=>opened===id};
+}
+
+// Convert the visible intersection to workspace-relative coordinates.
+export function overlayBox(bounds,clip,side,consoleView) {
+  const left=Math.max(bounds.left,clip.left);
+  const top=Math.max(bounds.top,clip.top);
+  const w=Math.max(0,Math.min(bounds.right,clip.right)-left);
+  const h=Math.max(0,Math.min(bounds.bottom,clip.bottom)-top);
+  const height=side?h:Math.min(h*.88,consoleView?320:620);
+  return {
+    left:left-bounds.left,
+    top:top-bounds.top+(h-height),
+    width:side?Math.min(w,330):w,
+    height
+  };
 }

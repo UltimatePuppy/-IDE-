@@ -42,3 +42,21 @@ test('pin activates a minimized tab without changing its group',()=>{
  m.pin('previewPanel');
  assert.deepEqual(m.current().hidden,[]);
 });
+test('pin after reload restores nested tab layout across environment changes',()=>{
+ const s=storage(),m=new PerspectiveManager(s);
+ m.dock('previewPanel','editorPane','center');
+ m.resize([1],62);
+ const tree=m.current().tree;
+ m.toggle('previewPanel');
+ m.selectTab('editorPane');
+ m.maximize('editorPane');
+ m.activate('design');
+ const restored=new PerspectiveManager(s);
+ restored.activate('split');
+ assert.equal(restored.current().maximized,'editorPane');
+ restored.pin('previewPanel');
+ const layout=new PerspectiveManager(s).current();
+ assert.deepEqual(layout.tree,tree);
+ assert.equal(layout.maximized,null);
+ assert.deepEqual(layout.hidden,[]);
+});
