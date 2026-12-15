@@ -234,8 +234,13 @@ $('newFileForm').addEventListener('submit', (event) => {
 });
 $('projectSearch').addEventListener('input', (event) => searchProject(event.target.value));
 document.querySelectorAll('.activity-button[data-view]').forEach((button) => button.addEventListener('click', () => {
-  if (matchMedia('(max-width: 600px)').matches && button.classList.contains('active') && sidebar.classList.contains('mobile-open')) sidebar.classList.remove('mobile-open');
-  else showView(button.dataset.view);
+  const view = button.dataset.view;
+  if (workbench.manager.current().hidden.includes('sidebar')) {
+    const close = workbench.fastView.isOpen('sidebar') && button.classList.contains('active');
+    if (close) return workbench.fastView.close();
+    workbench.fastView.open('sidebar');
+  }
+  showView(view);
 }));
 $('toggleSidebar').addEventListener('click', () => {
   if(workbench.manager){workbench.manager.toggle('sidebar');return;}
@@ -251,7 +256,10 @@ editor.addEventListener('keydown', (event) => {
   editor.setRangeText('  ', start, end, 'end'); editor.dispatchEvent(new Event('input', { bubbles: true }));
 });
 $('runButton').addEventListener('click', runSelection); $('refreshPreview').addEventListener('click', runPreview);
-$('clearConsole').addEventListener('click', clearLogs); $('collapseConsole').addEventListener('click', () => toggleConsole()); $('statusConsole').addEventListener('click', () => {if(document.body.dataset.layout==='design')workbench.layout('code');showDebug('consoleToggle');$('consolePanel').scrollIntoView({block:'nearest'});});
+$('clearConsole').addEventListener('click', clearLogs); $('collapseConsole').addEventListener('click', () => toggleConsole()); $('statusConsole').addEventListener('click', () => {if(workbench.manager.current().hidden.includes('consolePanel')){
+  workbench.fastView.toggle('consolePanel');
+  return;
+}showDebug('consoleToggle');$('consolePanel').scrollIntoView({block:'nearest'});});
 $('copyCode').addEventListener('click', async () => { if (!state.active) return; try { await navigator.clipboard.writeText(editor.value); notify('코드를 복사했습니다.'); } catch (_) { editor.select(); notify('코드를 선택했습니다. 복사 단축키를 눌러주세요.'); } });
 document.querySelectorAll('.device-button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('.device-button').forEach((item) => { const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected)); }); $('previewStage').classList.toggle('mobile', button.dataset.device === 'mobile'); }));
 $('commandTrigger').addEventListener('click', openQuick); $('quickInput').addEventListener('input', () => { quickIndex = 0; renderQuick(); });
