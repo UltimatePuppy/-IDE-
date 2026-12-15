@@ -18,6 +18,16 @@ export class PerspectiveManager {
  activate(id){if(!Object.hasOwn(presets,id))throw Error('등록되지 않은 화면 환경입니다.');this.state.active=id;this.commit();}
  update(patch){const candidate=copy(this.state);candidate.layouts[candidate.active]={...this.current(),...patch};this.state=this.validate(candidate);this.commit();}
  toggle(id){if(!viewIds.includes(id))throw Error('등록되지 않은 뷰입니다.');const l=this.current();const hidden=l.hidden.includes(id)?l.hidden.filter(x=>x!==id):[...l.hidden,id];if(l.hidden.includes(id)){const select=n=>{if(n.type==='tabs'){if(n.views.includes(id))n.active=id;}else n.children.forEach(select);};select(l.tree);}this.update({tree:l.tree,hidden,maximized:l.maximized===id?null:l.maximized});}
+ pin(id){
+  const layout=this.current();
+  if(!layout.hidden.includes(id))return;
+  const activate=node=>{
+   if(node.type==='split')node.children.forEach(activate);
+   else if(node.views.includes(id))node.active=id;
+  };
+  activate(layout.tree);
+  this.update({tree:layout.tree,hidden:layout.hidden.filter(view=>view!==id),maximized:null});
+ }
  maximize(id){if(!viewIds.includes(id))throw Error('등록되지 않은 뷰입니다.');const l=this.current();this.update({maximized:l.maximized===id?null:id,hidden:l.hidden.filter(x=>x!==id)});}
  move(id,target){if(id===target)return;const l=this.current();if(!viewIds.includes(id)||!viewIds.includes(target))throw Error('등록되지 않은 뷰입니다.');const index=l.order.indexOf(target);l.order.splice(l.order.indexOf(id),1);l.order.splice(index,0,id);this.update({order:l.order,tree:defaultTree(l.order,l.ratio)});}
  dock(id,target,position){if(!viewIds.includes(id)||!viewIds.includes(target)||!['left','right','top','bottom','center'].includes(position))throw Error('잘못된 도킹 대상입니다.');if(id===target)return;const l=this.current();

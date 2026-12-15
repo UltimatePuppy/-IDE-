@@ -52,7 +52,6 @@
       <nav class="activity-bar" aria-label="작업 영역">
         <div class="activity-main">
           <button class="activity-button active" data-view="files" aria-label="탐색기" title="탐색기"><svg><use href="#i-files"/></svg></button>
-          <button id="fastFiles" class="activity-button" title="빠른 파일 뷰" aria-expanded="false" aria-label="빠른 파일 뷰"><svg><use href="#i-panel"/></svg></button>
           <button class="activity-button" data-view="search" aria-label="검색" title="검색"><svg><use href="#i-search"/></svg></button>
         </div>
         <button class="activity-button" data-view="settings" aria-label="설정" title="설정"><svg><use href="#i-settings"/></svg></button>
@@ -127,7 +126,7 @@
 <details><summary>사용자 지정 도구 등록</summary><form id="nativeForm"><label>언어 이름<input id="nativeName" required placeholder="예: Rust"></label><label>확장자<input id="nativeExt" required placeholder="rs"></label><label>컴파일 명령 (JSON 배열)<input id="buildArgs" placeholder='["rustc","{file}","-o","{out}"]'></label><label>실행 명령 (JSON 배열)<input id="runArgs" required placeholder='["{out}"]'></label><button class="secondary-button">도구 등록</button></form></details></div><p id="languageMessage" role="status"></p></dialog>
   <dialog id="environmentDialog" class="modal studio-modal" aria-labelledby="environmentTitle">
     <div class="modal-header"><div><span class="environment-label">WORKSPACE LAYOUT</span><h2 id="environmentTitle">화면 환경 설정</h2></div><button id="closeEnvironment" class="studio-button">닫기</button></div>
-    <p>− 버튼으로 최소화하면 왼쪽 아이콘에서 잠시 열 수 있습니다. 바깥을 클릭하면 접히고, 고정하면 원래 배치로 돌아갑니다. 제목을 끌어 분할하거나 탭으로 합치세요. 아래 설정으로도 배치할 수 있습니다.</p>
+    <p>− 버튼으로 최소화하면 탐색기 또는 하단 상태 표시줄의 아이콘에서 잠시 열 수 있습니다. 바깥을 클릭하면 접히고, 고정하면 원래 배치로 돌아갑니다. 제목을 끌어 분할하거나 탭으로 합치세요. 아래 설정으로도 배치할 수 있습니다.</p>
     <div id="viewVisibility" class="view-visibility"></div><h3>뷰 도킹</h3><div id="viewPosition"></div>
     <label for="layoutRatio" hidden>편집 영역 비율 <output id="ratioValue">55%</output></label><input id="layoutRatio" type="range" min="25" max="75" value="55">
     <p class="settings-caption">제목 두 번 클릭 또는 Ctrl+M: 최대화·복원 · Esc: 복원</p>

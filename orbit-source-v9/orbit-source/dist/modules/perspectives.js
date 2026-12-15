@@ -49,5 +49,5 @@ export function setupWorkbench({files,active,render,open}) {
     visit(name);render();
   });
   const environment=setupEnvironment({onMode:mode});
-  return {page:()=>current,editing:()=>design,syncPages,layout,manager:environment.manager,start(){ready=true;environment.start();}};
+  return {page:()=>current,editing:()=>design,syncPages,layout,fastView:environment.fastView,manager:environment.manager,start(){ready=true;environment.start();}};
 }

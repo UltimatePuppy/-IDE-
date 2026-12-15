@@ -21,3 +21,24 @@ test('split ratio persists and rejects invalid changes atomically',()=>{const s=
 test('version one migration preserves hidden state and creates valid tree',()=>{const m=new PerspectiveManager();const l=m.current();delete l.tree;m.import(JSON.stringify({schemaVersion:1,active:'split',layouts:{split:l}}));assert.equal(m.state.schemaVersion,2);assert.deepEqual(leaves(m.current().tree).sort(),[...viewIds].sort());});
 test('duplicate tree and missing tree imports do not modify current state',()=>{const m=new PerspectiveManager();m.dock('sidebar','previewPanel','center');const before=m.export(),bad=JSON.parse(before);bad.layouts.split.tree={type:'tabs',views:['sidebar','sidebar','consolePanel','previewPanel'],active:'sidebar'};assert.throws(()=>m.import(JSON.stringify(bad)));delete bad.layouts.split.tree;assert.throws(()=>m.import(JSON.stringify(bad)));assert.equal(m.export(),before);});
 test('dock reveals source and target and exits maximization',()=>{const m=new PerspectiveManager();m.toggle('sidebar');m.maximize('editorPane');m.dock('sidebar','previewPanel','center');assert.equal(m.current().maximized,null);assert.ok(!m.current().hidden.includes('sidebar'));const before=m.export();m.dock('sidebar','sidebar','left');assert.equal(m.export(),before);});
+test('pin restores the saved split and leaves other minimized views alone',()=>{
+ const s=storage(),m=new PerspectiveManager(s);
+ m.resize([],32);
+ const tree=m.current().tree;
+ m.toggle('sidebar');m.toggle('previewPanel');m.maximize('editorPane');
+ m.pin('sidebar');
+ const restored=new PerspectiveManager(s).current();
+ assert.deepEqual(restored.tree,tree);
+ assert.deepEqual(restored.hidden,['previewPanel']);
+ assert.equal(restored.maximized,null);
+});
+test('pin activates a minimized tab without changing its group',()=>{
+ const m=new PerspectiveManager();
+ m.dock('previewPanel','editorPane','center');
+ const tree=m.current().tree;
+ m.toggle('previewPanel');m.selectTab('editorPane');
+ m.pin('previewPanel');
+ assert.deepEqual(m.current().tree,tree);
+ m.pin('previewPanel');
+ assert.deepEqual(m.current().hidden,[]);
+});

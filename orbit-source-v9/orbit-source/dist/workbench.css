@@ -51,11 +51,20 @@ body.managed-workbench #workspace.nested-workspace .editor-wrap{min-height:0;}
 .dock-zone:hover{background:#478edc;}.dock-left{grid-area:2/1}.dock-right{grid-area:2/3}.dock-top{grid-area:1/2}.dock-bottom{grid-area:3/2}.dock-center{grid-area:2/2}
 .position-row{flex-wrap:wrap;gap:6px}.position-row select{max-width:170px;background:#172439;color:#d9e7f7;border:1px solid #405775;padding:6px;}
 @media(max-width:650px){body.managed-workbench #workspace.nested-workspace{min-width:620px;}body.managed-workbench .body-shell{overflow:auto;}}
-.trim-bar[hidden],.fast-view-rail[hidden],.fast-pin[hidden]{display:none!important;}
-.fast-view-rail{display:flex;flex-direction:column;gap:8px;flex:0 0 42px;padding:6px 3px;background:#111b2c;border-right:1px solid #34465e;}
-.fast-view-rail button{width:36px;height:40px;border:1px solid transparent;border-radius:6px;color:#baccdf;background:transparent;font-size:20px;cursor:pointer;}
-.fast-view-rail button:hover,.fast-view-rail button:focus-visible{background:#263d58;border-color:#7cc4ff;outline:2px solid #7cc4ff;outline-offset:-2px;}
-.fast-view-rail button[aria-expanded=true]{color:#fff;background:#30567c;border-left:3px solid #87c8ff;}
+.fast-pin[hidden],.statusbar button[hidden]{display:none!important}
+.statusbar button.fast-trigger{height:100%;min-width:28px;justify-content:center;color:#abcaff;border-radius:4px;padding:3px}
+.statusbar .fast-trigger svg{width:16px;height:16px}
+.fast-trigger[aria-expanded=true],.fast-trigger:hover{background:#31496b!important;color:white!important}
+.fast-trigger:focus-visible{outline:2px solid #9accff;outline-offset:-2px}
+.fast-overlay{animation:fast-reveal .13s ease-out}
+@keyframes fast-reveal{from{opacity:.6;transform:translate(var(--slide-x,0),var(--slide-y,0))}}
+@media(prefers-reduced-motion:reduce){.fast-overlay{animation:none}}
+@media(max-width:650px){
+ .statusbar{min-height:40px;padding:0 4px}
+ .statusbar>div:first-child>.status-item,.statusbar>div:last-child>span:not(#cursorPosition),.statusbar .status-separator{display:none}
+ .statusbar button.fast-trigger{min-width:36px;min-height:36px}
+ body.managed-workbench #workspace.nested-workspace>.fast-overlay{display:flex!important}
+}
 body.managed-workbench #workspace.nested-workspace>.fast-overlay{z-index:30!important;border:1px solid #75baff;box-shadow:12px 8px 32px #0009;}
 .fast-overlay .view-toolbar{background:#223d59;cursor:default;}
 .view-control.fast-pin{width:auto;min-width:44px;font-size:13px;}
